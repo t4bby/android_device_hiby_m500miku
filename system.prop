@@ -1,0 +1,21 @@
+# Gatekeeper / encryption
+fbe.metadata.wrappedkey=true
+vendor.gatekeeper.disable_spu=true
+vendor.gatekeeper.is_security_level_spu=0
+ro.hardware.keystore_desede=true
+keymaster_ver=4.1
+
+# Platform
+ro.board.platform=bengal
+
+# Dynamic partitions
+ro.boot.dynamic_partitions=true
+
+# FUSE passthrough
+persist.sys.fuse.passthrough.enable=true
+
+# Charger suspend
+ro.charger.enable_suspend=1
+
+# Recovery adb
+ro.adb.secure=0

@@ -1,0 +1,8 @@
+
+# Ensure QSEE DMA heap permissions persist after post-fs uevent settling.
+on post-fs
+    wait /dev/dma_heap/qcom,qseecom 5
+    chown system system /dev/dma_heap/qcom,qseecom
+    chmod 0444 /dev/dma_heap/qcom,qseecom
+    chown system system /dev/dma_heap/qcom,qseecom-ta
+    chmod 0444 /dev/dma_heap/qcom,qseecom-ta

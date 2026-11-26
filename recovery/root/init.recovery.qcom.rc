@@ -1,0 +1,58 @@
+import /vendor/etc/init/qseecomd.rc
+import /vendor/etc/init/android.hardware.gatekeeper@1.0-service-qti.rc
+import /vendor/etc/init/android.hardware.security.keymint-service-qti.rc
+import /vendor/etc/init/vendor.qti.hardware.qteeconnector@1.0-service.rc
+import /vendor/etc/init/vendor.qti.hardware.servicetracker@1.2-service.rc
+import /vendor/etc/init/vendor.qti.hardware.vibrator.service.rc
+
+# HiBy M500 MIKU recovery initialization.
+# The stock recovery uses configfs USB and the Qualcomm bootdevice symlink.
+
+on early-init
+    # Permissive mode required by Qualcomm recovery HALs and QSEE daemons.
+    write /sys/fs/selinux/enforce 0
+    write /proc/sys/kernel/firmware_config/force_sysfs_fallback 1
+
+on init
+    write /sys/class/backlight/panel0-backlight/brightness 200
+    setprop sys.usb.configfs 1
+    start boot-hal-1-2
+    wait /dev/block/platform/soc/${ro.boot.bootdevice}
+    symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
+    chmod 0660 /dev/qseecom
+    chown system drmrpc /dev/qseecom
+    chmod 0660 /dev/smcinvoke
+    chown system drmrpc /dev/smcinvoke
+    chmod 0660 /dev/mmcblk0rpmb
+    chown system drmrpc /dev/mmcblk0rpmb
+    wait /dev/dma_heap/qcom,qseecom 5
+    chown system system /dev/dma_heap/qcom,qseecom
+    chmod 0444 /dev/dma_heap/qcom,qseecom
+    chown system system /dev/dma_heap/qcom,qseecom-ta
+    chmod 0444 /dev/dma_heap/qcom,qseecom-ta
+    start vendor.qseecomd
+
+on property:ro.boot.usbcontroller=*
+    setprop sys.usb.controller ${ro.boot.usbcontroller}
+    wait /sys/bus/platform/devices/${ro.boot.usb.dwc3_msm:-4e00000.ssusb}/mode
+    write /sys/bus/platform/devices/${ro.boot.usb.dwc3_msm:-4e00000.ssusb}/mode peripheral
+    wait /sys/class/udc/${ro.boot.usbcontroller} 1
+
+on fs
+    chmod 0664 /dev/ion
+    chown system system /dev/ion
+    install_keyring
+    mkdir /mnt/vendor/persist 0771 root system
+    mount ext4 /dev/block/bootdevice/by-name/persist /mnt/vendor/persist noatime,nosuid,nodev,barrier=1
+    mkdir /vendor/firmware_mnt 0755 root root
+    mount vfat /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} /vendor/firmware_mnt ro
+
+on boot
+    setprop sys.usb.config adb
+
+# GPIO timed-output vibrator used by the M500.
+on property:twrp.modules.loaded=true
+    chown system system /sys/class/timed_output/vibrator/enable
+    chmod 0660 /sys/class/timed_output/vibrator/enable
+    mkdir /firmware 0755 system system
+    mount vfat /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} /firmware ro

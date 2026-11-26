@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*.img
+*.img.sha256
+*.img.md5
+*.zip
+*.zip.md5
+.DS_Store
+*~
+*.swp
